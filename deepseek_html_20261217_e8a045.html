@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Кто возглавит комиссию по расследованию несчастного случая</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: #ffffff;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 24px;
+      color: #1a1a1a;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 720px;
+      background: #ffffff;
+      border-radius: 20px;
+      padding: 28px 28px 24px;
+      box-shadow: 0 4px 24px rgba(0, 0, 0, 0.06);
+      border: 1px solid #eaeaea;
+    }
+
+    /* Заголовок интерактива */
+    .quiz-title {
+      font-size: 22px;
+      font-weight: 700;
+      line-height: 1.3;
+      color: #111827;
+      margin-bottom: 18px;
+      text-align: center;
+    }
+
+    /* Индикатор прогресса */
+    .progress {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+
+    .progress-step {
+      flex: 1;
+      height: 4px;
+      border-radius: 4px;
+      background: #eaeaea;
+      transition: background 0.3s ease;
+    }
+
+    .progress-step.active {
+      background: #2563eb;
+    }
+
+    .progress-step.done {
+      background: #93c5fd;
+    }
+
+    /* Карточка */
+    .card {
+      background: #f9fafb;
+      border: 1px solid #e5e7eb;
+      border-radius: 16px;
+      padding: 24px;
+      min-height: 180px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+
+    .card.slide-out {
+      opacity: 0;
+      transform: translateX(-30px);
+    }
+
+    .card.slide-in {
+      opacity: 0;
+      transform: translateX(30px);
+    }
+
+    .card-number {
+      font-size: 12px;
+      font-weight: 600;
+      color: #6b7280;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 10px;
+    }
+
+    .card-text {
+      font-size: 18px;
+      line-height: 1.55;
+      color: #111827;
+    }
+
+    /* Кнопки ответов */
+    .answers {
+      display: flex;
+      gap: 12px;
+      margin-top: 20px;
+    }
+
+    .answer-btn {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      padding: 0;
+      border: none;
+      background: transparent;
+      cursor: pointer;
+      font-family: inherit;
+      transition: transform 0.15s ease;
+    }
+
+    .answer-btn:active {
+      transform: scale(0.97);
+    }
+
+    .answer-btn:disabled {
+      cursor: default;
+      opacity: 0.55;
+    }
+
+    /* Квадратная кнопка-иконка */
+    .answer-icon {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      height: auto;
+      border-radius: 16px;
+      background: #ffffff;
+      border: 2px solid #d1d5db;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: border-color 0.2s ease, background 0.2s ease;
+      overflow: hidden;
+      padding: 10px;
+    }
+
+    .answer-icon img {
+      max-width: 100%;
+      max-height: 100%;
+      width: auto;
+      height: auto;
+      object-fit: contain;
+      display: block;
+    }
+
+    .answer-btn:hover:not(:disabled) .answer-icon {
+      border-color: #2563eb;
+      background: #eff6ff;
+    }
+
+    .answer-btn.correct .answer-icon {
+      border-color: #16a34a;
+      background: #f0fdf4;
+    }
+
+    .answer-btn.wrong .answer-icon {
+      border-color: #dc2626;
+      background: #fef2f2;
+    }
+
+    .answer-label {
+      font-size: 12px;
+      color: #6b7280;
+      font-weight: 500;
+      text-align: center;
+    }
+
+    /* Блок комментария */
+    .feedback {
+      margin-top: 16px;
+      padding: 14px 16px;
+      border-radius: 12px;
+      font-size: 14px;
+      line-height: 1.5;
+      display: none;
+    }
+
+    .feedback.show {
+      display: block;
+    }
+
+    .feedback.correct {
+      background: #f0fdf4;
+      border: 1px solid #bbf7d0;
+      color: #166534;
+    }
+
+    .feedback.wrong {
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      color: #991b1b;
+    }
+
+    .feedback strong {
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    /* Нижняя панель */
+    .footer {
+      display: flex;
+      justify-content: flex-end;
+      margin-top: 20px;
+    }
+
+    .next-btn {
+      padding: 12px 28px;
+      border-radius: 12px;
+      border: none;
+      background: #2563eb;
+      color: #ffffff;
+      font-size: 15px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      transition: background 0.2s ease, transform 0.15s ease;
+    }
+
+    .next-btn:hover:not(:disabled) {
+      background: #1d4ed8;
+    }
+
+    .next-btn:active:not(:disabled) {
+      transform: scale(0.97);
+    }
+
+    .next-btn:disabled {
+      background: #e5e7eb;
+      color: #9ca3af;
+      cursor: default;
+    }
+
+    /* Экран результата */
+    .result-screen {
+      display: none;
+      text-align: center;
+      padding: 12px 0 4px;
+    }
+
+    .result-screen.show {
+      display: block;
+    }
+
+    .result-title {
+      font-size: 22px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .result-score {
+      font-size: 48px;
+      font-weight: 800;
+      color: #2563eb;
+      margin-bottom: 4px;
+    }
+
+    .result-sub {
+      font-size: 15px;
+      color: #6b7280;
+      margin-bottom: 24px;
+    }
+
+    .result-actions {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+    }
+
+    .result-actions button {
+      padding: 12px 24px;
+      border-radius: 12px;
+      font-size: 15px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      transition: background 0.2s ease, transform 0.15s ease;
+    }
+
+    .btn-restart {
+      background: #2563eb;
+      border: none;
+      color: #ffffff;
+    }
+
+    .btn-restart:hover {
+      background: #1d4ed8;
+    }
+
+    .btn-finish {
+      background: #ffffff;
+      border: 2px solid #d1d5db;
+      color: #374151;
+    }
+
+    .btn-finish:hover {
+      border-color: #9ca3af;
+      background: #f9fafb;
+    }
+
+    .result-actions button:active {
+      transform: scale(0.97);
+    }
+
+    /* Скрытие основного контента */
+    .quiz-content.hidden {
+      display: none;
+    }
+
+    @media (max-width: 520px) {
+      .app {
+        padding: 20px 16px;
+      }
+
+      .quiz-title {
+        font-size: 18px;
+        margin-bottom: 14px;
+      }
+
+      .card-text {
+        font-size: 16px;
+      }
+
+      .result-actions {
+        flex-direction: column;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- Основной контент квиза -->
+    <div class="quiz-content" id="quizContent">
+      <h1 class="quiz-title">Кто возглавит комиссию по расследованию несчастного случая?</h1>
+
+      <div class="progress" id="progress">
+        <div class="progress-step active"></div>
+        <div class="progress-step"></div>
+        <div class="progress-step"></div>
+      </div>
+
+      <div class="card" id="card">
+        <div class="card-number" id="cardNumber">Ситуация 1 из 3</div>
+        <div class="card-text" id="cardText"></div>
+      </div>
+
+      <div class="answers" id="answers">
+        <button class="answer-btn" data-answer="ГИТ">
+          <span class="answer-icon">
+            <img src="ГИТ.png" alt="ГИТ">
+          </span>
+          <span class="answer-label">ГИТ</span>
+        </button>
+        <button class="answer-btn" data-answer="Работодатель">
+          <span class="answer-icon">
+            <img src="Работодатель.png" alt="Работодатель">
+          </span>
+          <span class="answer-label">Работодатель</span>
+        </button>
+        <button class="answer-btn" data-answer="Ростехнадзор">
+          <span class="answer-icon">
+            <img src="Ростехнадзор.png" alt="Ростехнадзор">
+          </span>
+          <span class="answer-label">Ростехнадзор</span>
+        </button>
+      </div>
+
+      <div class="feedback" id="feedback"></div>
+
+      <div class="footer">
+        <button class="next-btn" id="nextBtn" disabled>Следующая</button>
+      </div>
+    </div>
+
+    <!-- Экран результата -->
+    <div class="result-screen" id="resultScreen">
+      <div class="result-title">Результат</div>
+      <div class="result-score" id="resultScore">0 / 3</div>
+      <div class="result-sub" id="resultSub">Правильных ответов</div>
+      <div class="result-actions">
+        <button class="btn-restart" id="restartBtn">Еще раз</button>
+        <button class="btn-finish" id="finishBtn">Завершить</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function() {
+      const cards = [
+        {
+          text: 'Несчастный случай произошел в административном здании предприятия. Работник упал с высоты и получил тяжелую травму. Административное здание не входит в состав ОПО.',
+          correct: 'ГИТ',
+          feedback: 'Правильный ответ — ГИТ. Ростехнадзор расследует только тяжелые и смертельные случаи, которые произошли на ОПО. Так как административное здание не входит в состав ОПО, Ростехнадзор не имеет к нему никакого отношения. В нашем случае к расследованию несчастного случая обязательно нужно привлечь ГИТ. В ТК РФ нет прямого указания, что именно представитель ГИТ должен возглавить комиссию, но на практике обычно так и есть.'
+        },
+        {
+          text: 'В шахте работник споткнулся о лежащий на проходе кабель и получил легкую травму.',
+          correct: 'Работодатель',
+          feedback: 'Правильный ответ — Работодатель. Шахта — это опасный производственный объект, но для расследования легких несчастных случаев работодатель не привлекает территориальные органы федерального надзора. Несчастные случаи с легким травмированием работников работодатель расследует своими силами.'
+        },
+        {
+          text: 'При перемещении груза строительным подъемником произошло разрушение стрелы. Груз упал на работника. От полученных травм работник скончался.',
+          correct: 'Ростехнадзор',
+          feedback: 'Правильный ответ — Ростехнадзор. В данном примере — это не просто несчастный случай, разрушение технических устройств квалифицируют как авария на ОПО. В этом случае будет работать сразу две комиссии: по расследованию аварии и по расследованию несчастного случая. Обе комиссии сформирует и возглавит Ростехнадзор.'
+        }
+      ];
+
+      let currentIndex = 0;
+      let score = 0;
+      let answered = false;
+
+      const quizContent = document.getElementById('quizContent');
+      const resultScreen = document.getElementById('resultScreen');
+      const progressSteps = document.querySelectorAll('.progress-step');
+      const card = document.getElementById('card');
+      const cardNumber = document.getElementById('cardNumber');
+      const cardText = document.getElementById('cardText');
+      const answerBtns = document.querySelectorAll('.answer-btn');
+      const feedback = document.getElementById('feedback');
+      const nextBtn = document.getElementById('nextBtn');
+      const resultScore = document.getElementById('resultScore');
+      const resultSub = document.getElementById('resultSub');
+      const restartBtn = document.getElementById('restartBtn');
+      const finishBtn = document.getElementById('finishBtn');
+
+      function renderCard() {
+        const data = cards[currentIndex];
+
+        progressSteps.forEach((step, i) => {
+          step.classList.remove('active', 'done');
+          if (i < currentIndex) step.classList.add('done');
+          if (i === currentIndex) step.classList.add('active');
+        });
+
+        cardNumber.textContent = `Ситуация ${currentIndex + 1} из ${cards.length}`;
+        cardText.textContent = data.text;
+
+        answered = false;
+        answerBtns.forEach(btn => {
+          btn.disabled = false;
+          btn.classList.remove('correct', 'wrong');
+        });
+
+        feedback.classList.remove('show', 'correct', 'wrong');
+        feedback.innerHTML = '';
+
+        nextBtn.disabled = true;
+
+        card.classList.remove('slide-in', 'slide-out');
+        void card.offsetWidth;
+        card.classList.add('slide-in');
+        requestAnimationFrame(() => {
+          card.classList.remove('slide-in');
+        });
+      }
+
+      function handleAnswer(selected) {
+        if (answered) return;
+        answered = true;
+
+        const data = cards[currentIndex];
+        const isCorrect = selected === data.correct;
+
+        if (isCorrect) score++;
+
+        answerBtns.forEach(btn => {
+          btn.disabled = true;
+          const btnAnswer = btn.dataset.answer;
+          if (btnAnswer === data.correct) {
+            btn.classList.add('correct');
+          } else if (btnAnswer === selected && !isCorrect) {
+            btn.classList.add('wrong');
+          }
+        });
+
+        feedback.classList.add('show');
+        feedback.classList.add(isCorrect ? 'correct' : 'wrong');
+        feedback.innerHTML = `<strong>${isCorrect ? 'Верно!' : 'Неверно.'}</strong>${data.feedback}`;
+
+        nextBtn.disabled = false;
+      }
+
+      function goNext() {
+        if (!answered) return;
+
+        if (currentIndex < cards.length - 1) {
+          card.classList.add('slide-out');
+          setTimeout(() => {
+            currentIndex++;
+            renderCard();
+          }, 200);
+        } else {
+          showResult();
+        }
+      }
+
+      function showResult() {
+        quizContent.classList.add('hidden');
+        resultScreen.classList.add('show');
+        resultScore.textContent = `${score} / ${cards.length}`;
+        const correctWord = score === 1 ? 'правильный ответ' : 'правильных ответов';
+        resultSub.textContent = `${score} ${correctWord} из ${cards.length}`;
+      }
+
+      function restart() {
+        currentIndex = 0;
+        score = 0;
+        answered = false;
+
+        resultScreen.classList.remove('show');
+        quizContent.classList.remove('hidden');
+
+        progressSteps.forEach((step, i) => {
+          step.classList.remove('active', 'done');
+          if (i === 0) step.classList.add('active');
+        });
+
+        card.classList.remove('slide-in', 'slide-out');
+        renderCard();
+      }
+
+      function finish() {
+        resultScreen.classList.remove('show');
+        quizContent.classList.remove('hidden');
+        currentIndex = 0;
+        score = 0;
+        answered = false;
+        renderCard();
+      }
+
+      answerBtns.forEach(btn => {
+        btn.addEventListener('click', () => handleAnswer(btn.dataset.answer));
+      });
+
+      nextBtn.addEventListener('click', goNext);
+      restartBtn.addEventListener('click', restart);
+      finishBtn.addEventListener('click', finish);
+
+      renderCard();
+    })();
+  </script>
+</body>
+</html>
